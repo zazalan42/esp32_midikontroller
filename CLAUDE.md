@@ -15,7 +15,7 @@ ESP32-C3 Super Mini alapú MIDI kontroller VCV Rack-hez (Arduino IDE, esp32 core
 - Gombok: az 1. gomb csak addig világít amíg nyomod, a 2-8. kapcsoló.
 - OLED: felső sor a potméterek pacman stílusban (lentről, az óra járásával töltődik), alsó sor az előre / hátra / jobbra / balra dőlés.
 - MIDI az USB-n, `Serial.write`-tal, 1-es csatorna: CC 1-4 potméterek, CC 5-8 dőlés, CC 20-27 ledek (0 / 127).
-- A gépen (Fedora) a `serial_midi_bridge.py` csinál belőle "ESP32 Kontroller" nevű ALSA MIDI portot, az `esp32-midi-bridge.service` indítja bejelentkezéskor.
+- A gépen (Fedora) a `pc/serial_midi_bridge.py` csinál belőle "ESP32 Kontroller" nevű ALSA MIDI portot, a `pc/esp32-midi-bridge.service` indítja bejelentkezéskor.
 
 ## Fontos
 

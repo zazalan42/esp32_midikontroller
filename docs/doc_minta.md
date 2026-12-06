@@ -146,7 +146,7 @@
 
 <...>
 
-### 5.2 A `serial_midi_bridge.py`
+### 5.2 A `pc/serial_midi_bridge.py`
 *Mit csinál, ALSA MIDI port "ESP32 Kontroller" néven, automatikus indítás (systemd).*
 
 <...>
@@ -237,6 +237,6 @@
 ## 12. Mellékletek
 
 - A teljes forráskód: `esp32_midikontroller.ino`
-- `serial_midi_bridge.py`
+- `pc/serial_midi_bridge.py`, `pc/esp32-midi-bridge.service`
 - `STYLE.md` (kód stílus)
 - <...>

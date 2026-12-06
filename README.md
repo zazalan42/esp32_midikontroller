@@ -108,14 +108,14 @@ Egy ESP32-C3 Super Mini alapú MIDI kontroller VCV Rack-hez. 4 potméter, 8 gomb
 
 ## VCV Rack (Linux)
 
-Az ESP32-C3 nem tud igazi USB MIDI eszköz lenni, ezért a MIDI byte-okat a serial porton küldi. A `serial_midi_bridge.py` ebből csinál egy MIDI portot a gépen.
+Az ESP32-C3 nem tud igazi USB MIDI eszköz lenni, ezért a MIDI byte-okat a serial porton küldi. A `pc/serial_midi_bridge.py` ebből csinál egy MIDI portot a gépen.
 
 ```
-python3 serial_midi_bridge.py
+python3 pc/serial_midi_bridge.py
 ```
 
 - Csak Python 3 kell hozzá meg az ALSA (`libasound`), semmi mást nem kell telepíteni.
-- Ha nem a `/dev/ttyACM0`-n van az ESP: `python3 serial_midi_bridge.py /dev/ttyACM1`
+- Ha nem a `/dev/ttyACM0`-n van az ESP: `python3 pc/serial_midi_bridge.py /dev/ttyACM1`
 - A **Serial Monitor legyen bezárva**, egyszerre csak egy program használhatja a portot.
 - VCV Rack-ben: **MIDI-Map** modul → driver: **ALSA**, eszköz: **ESP32 Kontroller**. Kattints egy üres sorra, aztán egy gombra a patch-ben, és tekerd meg a potmétert.
 
@@ -125,7 +125,7 @@ A VCV a patch-ben a MIDI eszközt névvel **és ALSA számmal** menti (pl. `ESP3
 
 ```
 mkdir -p ~/.config/systemd/user
-cp esp32-midi-bridge.service ~/.config/systemd/user/
+cp pc/esp32-midi-bridge.service ~/.config/systemd/user/
 systemctl --user daemon-reload
 systemctl --user enable --now esp32-midi-bridge.service
 ```
@@ -137,9 +137,17 @@ systemctl --user enable --now esp32-midi-bridge.service
 
 ## Fájlok
 
-- `esp32_midikontroller.ino` - a program
-- `serial_midi_bridge.py` - serial → MIDI híd a géphez
-- `STYLE.md` - kód stílus szabályok (magyar kommentek, csak alap dolgok, nincs `delay()`)
-- `esp32-midi-bridge.service` - a híd automatikus indítása bejelentkezéskor
-- `CLAUDE.md` - projekt összefoglaló és szabályok a Claude Code-nak
-- `doc_minta.md` - projekt dokumentáció vázlat (kitöltendő)
+```
+esp32_midikontroller/
+├── esp32_midikontroller.ino        a program (ezt nyisd meg az Arduino IDE-ben)
+├── README.md                       ez a leírás
+├── STYLE.md                        kód stílus szabályok (magyar kommentek, csak alap dolgok, nincs delay())
+├── CLAUDE.md                       projekt összefoglaló és szabályok a Claude Code-nak
+├── pc/
+│   ├── serial_midi_bridge.py       serial → MIDI híd a géphez
+│   └── esp32-midi-bridge.service   a híd automatikus indítása bejelentkezéskor
+└── docs/
+    └── doc_minta.md                projekt dokumentáció vázlat (kitöltendő)
+```
+
+A repó mappája egyben az Arduino sketch mappa is, ezért kell, hogy a `.ino` fájl neve megegyezzen a mappa nevével. A `pc/` és `docs/` mappákat az Arduino IDE nem fordítja bele a programba.

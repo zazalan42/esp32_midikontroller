@@ -9,7 +9,7 @@ Fix nevvel jelenik meg, de az ALSA szama (pl. 128) attol fugg, ki indult
 elobb. Ezert ezt a VCV Rack ELOTT kell inditani (legjobb automatikusan
 bejelentkezeskor, lasd README), igy a VCV mindig ugyanazt a portot talalja.
 
-Inditas:  ./serial_midi_bridge.py   (vagy: ./serial_midi_bridge.py /dev/ttyACM1)
+Inditas:  python3 pc/serial_midi_bridge.py   (vagy: ... /dev/ttyACM1)
 """
 import ctypes
 import os
