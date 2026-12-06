@@ -117,7 +117,23 @@ python3 serial_midi_bridge.py
 - Csak Python 3 kell hozzá meg az ALSA (`libasound`), semmi mást nem kell telepíteni.
 - Ha nem a `/dev/ttyACM0`-n van az ESP: `python3 serial_midi_bridge.py /dev/ttyACM1`
 - A **Serial Monitor legyen bezárva**, egyszerre csak egy program használhatja a portot.
-- VCV Rack-ben: **MIDI-Map** modul → driver: **ALSA**, eszköz: **Virtual RawMIDI**. Kattints egy üres sorra, aztán egy gombra a patch-ben, és tekerd meg a potmétert.
+- VCV Rack-ben: **MIDI-Map** modul → driver: **ALSA**, eszköz: **ESP32 Kontroller**. Kattints egy üres sorra, aztán egy gombra a patch-ben, és tekerd meg a potmétert.
+
+### Hogy újraindítás után is megmaradjon a MIDI mapping
+
+A VCV a patch-ben a MIDI eszközt névvel **és ALSA számmal** menti (pl. `ESP32 Kontroller:MIDI 128:0`). A szám attól függ, ki indult előbb, ezért **a hídnak mindig a VCV előtt kell elindulnia**. A legegyszerűbb, ha bejelentkezéskor magától elindul:
+
+```
+mkdir -p ~/.config/systemd/user
+cp esp32-midi-bridge.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now esp32-midi-bridge.service
+```
+
+- Ellenőrzés: `systemctl --user status esp32-midi-bridge`, a kiírásai: `journalctl --user -u esp32-midi-bridge -f`
+- Ha fut a szolgáltatás, ne indítsd el kézzel is a `serial_midi_bridge.py`-t (ketten nem olvashatják a portot).
+- Feltöltés előtt állítsd le, különben elveszi a port elől a byte-okat: `systemctl --user stop esp32-midi-bridge`, utána `systemctl --user start esp32-midi-bridge`.
+- A patch-et mentsd el (**Ctrl+S**), a MIDI-Map beállításai is benne vannak.
 
 ## Fájlok
 

@@ -1,0 +1,10 @@
+[Unit]
+Description=ESP32 MIDI kontroller -> ALSA MIDI hid (VCV Rack-hez)
+
+[Service]
+ExecStart=/usr/bin/python3 -u %h/Arduino/esp32_midikontroller/serial_midi_bridge.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

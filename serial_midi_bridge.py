@@ -3,7 +3,11 @@
 
 Az ESP32-C3 nem tud igazi USB MIDI eszkoz lenni, ezert a MIDI byte-okat
 a serial porton kuldi. Ez a program beolvassa oket es egy ALSA MIDI portot
-csinal beloluk ("Virtual RawMIDI"), amit a VCV Rack-ben ki lehet valasztani.
+csinal beloluk ("ESP32 Kontroller"), amit a VCV Rack-ben ki lehet valasztani.
+
+Fix nevvel jelenik meg, de az ALSA szama (pl. 128) attol fugg, ki indult
+elobb. Ezert ezt a VCV Rack ELOTT kell inditani (legjobb automatikusan
+bejelentkezeskor, lasd README), igy a VCV mindig ugyanazt a portot talalja.
 
 Inditas:  ./serial_midi_bridge.py   (vagy: ./serial_midi_bridge.py /dev/ttyACM1)
 """
@@ -15,17 +19,35 @@ import time
 
 PORT = sys.argv[1] if len(sys.argv) > 1 else "/dev/ttyACM0"
 
-# ALSA virtualis MIDI port (libasound, nem kell hozza semmit telepiteni)
+CLIENT_NAME = b"ESP32 Kontroller"
+
+# ALSA sequencer MIDI port (libasound, nem kell hozza semmit telepiteni)
 asound = ctypes.CDLL("libasound.so.2")
-midi_out = ctypes.c_void_p()
-if asound.snd_rawmidi_open(None, ctypes.byref(midi_out), b"virtual", 0) < 0:
+seq = ctypes.c_void_p()
+if asound.snd_seq_open(ctypes.byref(seq), b"default", 1, 0) < 0:  # 1 = csak kimenet
     raise SystemExit("Nem sikerult ALSA MIDI portot nyitni")
+asound.snd_seq_set_client_name(seq, CLIENT_NAME)
+# olvashato + feliratkozhato port, MIDI eszkoz + alkalmazas tipus
+seq_port = asound.snd_seq_create_simple_port(seq, b"MIDI", 1 | 32, 2 | (1 << 20))
+if seq_port < 0:
+    raise SystemExit("Nem sikerult ALSA MIDI portot letrehozni")
+
+# MIDI byte -> ALSA esemeny atalakito
+encoder = ctypes.c_void_p()
+asound.snd_midi_event_new(16, ctypes.byref(encoder))
 
 
 def send_midi(msg):
-    buf = bytes(msg)
-    asound.snd_rawmidi_write(midi_out, buf, len(buf))
-    asound.snd_rawmidi_drain(midi_out)
+    # snd_seq_event_t: 28 byte, a mezok helye: queue=3, source=12, dest=14
+    ev = ctypes.create_string_buffer(32)
+    asound.snd_midi_event_reset_encode(encoder)
+    if asound.snd_midi_event_encode(encoder, bytes(msg), len(msg), ev) <= 0:
+        return
+    ev[3] = 253           # SND_SEQ_QUEUE_DIRECT: azonnal
+    ev[13] = seq_port     # forras port
+    ev[14] = 254          # SND_SEQ_ADDRESS_SUBSCRIBERS: mindenkinek aki figyel
+    ev[15] = 253          # SND_SEQ_ADDRESS_UNKNOWN
+    asound.snd_seq_event_output_direct(seq, ev)
 
 
 def open_serial():
@@ -41,7 +63,7 @@ def open_serial():
 
 
 def main():
-    print("A VCV Rack-ben a MIDI eszkoz: 'Virtual RawMIDI' (ALSA)")
+    print("A VCV Rack-ben a MIDI eszkoz: 'ESP32 Kontroller' (ALSA)")
     while True:
         try:
             fd = open_serial()
