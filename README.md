@@ -140,3 +140,6 @@ systemctl --user enable --now esp32-midi-bridge.service
 - `esp32_midikontroller.ino` - a program
 - `serial_midi_bridge.py` - serial → MIDI híd a géphez
 - `STYLE.md` - kód stílus szabályok (magyar kommentek, csak alap dolgok, nincs `delay()`)
+- `esp32-midi-bridge.service` - a híd automatikus indítása bejelentkezéskor
+- `CLAUDE.md` - projekt összefoglaló és szabályok a Claude Code-nak
+- `doc_minta.md` - projekt dokumentáció vázlat (kitöltendő)
