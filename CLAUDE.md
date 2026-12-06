@@ -1,6 +1,6 @@
 # ESP32 MIDI kontroller
 
-Minden Arduino kódnál kövesd a `STYLE.md` szabályait: magyar kommentek, snake_case, csak alap C (nincs class/struct, ternáris operátor, bitmaszk, saját függvény), és **nincs `delay()`**, csak `millis()` időzítés.
+Minden Arduino kódnál kövesd a `STYLE.md` szabályait: magyar kommentek, snake_case, csak alap C (nincs class/struct, ternáris operátor, bitmaszk; saját függvény csak ismétlődő részekre), és **nincs `delay()`**, csak `millis()` időzítés.
 
 ## A projekt röviden
 
