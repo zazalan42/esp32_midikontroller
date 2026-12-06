@@ -10,7 +10,8 @@ const int led_addr = 0x21; //ledes pcf
 const int oled_addr = 0x3C; //oled kijelzo
 const int gyro_addr = 0x69; //BMI160 gyro
 
-//mind a 8 gomb kapcsolo (egyszer be, megegyszer ki)
+//1. gomb: csak addig vilagit amig nyomod
+//2-8 gomb: kapcsolo (egyszer be, megegyszer ki)
 
 int led_state[8] = {0, 0, 0, 0, 0, 0, 0, 0}; //1 = ég a led
 int button_state[8] = {0, 0, 0, 0, 0, 0, 0, 0}; //1 = le van nyomva
@@ -109,8 +110,11 @@ void loop() {
       }
     }
 
-    //mind a 8 gomb kapcsolo
-    for (int i = 0; i < 8; i++){
+    //1. gomb: amig nyomod addig eg
+    led_state[0] = button_state[0];
+
+    //2-8 gomb: kapcsolo
+    for (int i = 1; i < 8; i++){
       //csak akkor valt ha most nyomtuk le
       if (button_state[i] == 1 && last_button_state[i] == 0){
         if (led_state[i] == 1){

@@ -6,7 +6,9 @@ Egy ESP32-C3 Super Mini alapú MIDI kontroller VCV Rack-hez. 4 potméter, 8 gomb
 
 - **4 potméter** → MIDI CC 1-4
 - **Dőlés** (előre, hátra, jobbra, balra) → MIDI CC 5-8
-- **8 gomb**, mindegyik kapcsoló: egyszer megnyomod és ég a ledje, még egyszer és kialszik → MIDI CC 20-27 (0 = ki, 127 = be)
+- **8 gomb** → MIDI CC 20-27 (0 = ki, 127 = be)
+  - 1. gomb: csak addig ég a ledje amíg nyomod
+  - 2-8 gomb: kapcsoló, egyszer megnyomod és ég a ledje, még egyszer és kialszik
 - **OLED kijelző**, 8 kör két sorban:
   - felső sor: a 4 potméter, pacman stílusban (lentről indul és az óra járásával töltődik)
   - alsó sor: dőlés előre / hátra / jobbra / balra, a kör közepéről töltődik
