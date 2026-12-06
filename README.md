@@ -109,13 +109,10 @@ Egy ESP32-C3 Super Mini alapú MIDI kontroller VCV Rack-hez. 4 potméter, 8 gomb
 ## Indítás gépbekapcsolás után
 
 1. **Dugd be az ESP-t** USB-C-vel. A kijelzőn megjelennek a körök, a program magától indul.
-2. **Indítsd el a hidat** (ha be van állítva az automatikus indítás, ezt hagyd ki, magától fut):
-   ```
-   cd ~/Arduino/esp32_midikontroller
-   python3 pc/serial_midi_bridge.py
-   ```
-   A terminált hagyd nyitva. Ha azt írja, `Csatlakozva: /dev/ttyACM0`, akkor jó.
-3. **Csak utána indítsd a VCV Rack-et**:
+2. **A híd magától fut**, bejelentkezéskor automatikusan elindul (systemd szolgáltatás, lásd lent). Nem kell vele semmit csinálni, és az ESP-t később is bedughatod, megvárja.
+   Ellenőrzés: `systemctl --user status esp32-midi-bridge` → ha `active (running)` és `Csatlakozva: /dev/ttyACM0`, akkor jó.
+   (Ha még nincs beállítva az automatikus indítás, kézzel: `python3 pc/serial_midi_bridge.py`, és a terminált hagyd nyitva.)
+3. **Indítsd a VCV Rack-et**:
    ```
    ~/Desktop/VCV/Rack2Free/Rack
    ```
@@ -143,7 +140,7 @@ python3 pc/serial_midi_bridge.py
 
 ### Hogy újraindítás után is megmaradjon a MIDI mapping
 
-A VCV a patch-ben a MIDI eszközt névvel **és ALSA számmal** menti (pl. `ESP32 Kontroller:MIDI 128:0`). A szám attól függ, ki indult előbb, ezért **a hídnak mindig a VCV előtt kell elindulnia**. A legegyszerűbb, ha bejelentkezéskor magától elindul:
+A VCV a patch-ben a MIDI eszközt névvel **és ALSA számmal** menti (pl. `ESP32 Kontroller:MIDI 128:0`). A szám attól függ, ki indult előbb, ezért **a hídnak mindig a VCV előtt kell elindulnia**. Ezért a híd bejelentkezéskor magától elindul (**ezen a gépen már be van állítva**). Új gépen egyszer kell beállítani:
 
 ```
 mkdir -p ~/.config/systemd/user
