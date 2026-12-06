@@ -38,6 +38,64 @@ Egy ESP32-C3 Super Mini alapú MIDI kontroller VCV Rack-hez. 4 potméter, 8 gomb
 - **Táp:** csak az USB-C kábelről, a breadboard 3.3V sínjét az ESP 3V3 lába táplálja.
 - A GPIO8-ra (beépített led) és GPIO9-re (BOOT gomb) ne köss semmit, különben nem megy a feltöltés.
 
+### Kapcsolási rajz
+
+**ESP32-C3 Super Mini** (felülről nézve, USB-C felül)
+
+```
+                            ┌───[ USB-C ]───┐
+   I2C SDA ◄───── GPIO5  ───┤ ●           ● ├─── 5V
+   I2C SCL ◄───── GPIO6  ───┤ ●           ● ├─── GND  ─────► GND sín
+                  GPIO7  ───┤ ●           ● ├─── 3V3  ─────► 3.3V sín
+   (ne kösd be!)  GPIO8  ───┤ ●   BOOT    ● ├─── GPIO4 ◄──── POT 4
+   (ne kösd be!)  GPIO9  ───┤ ●   RST     ● ├─── GPIO3 ◄──── POT 3
+                  GPIO10 ───┤ ●           ● ├─── GPIO2
+                  GPIO20 ───┤ ●           ● ├─── GPIO1 ◄──── POT 2
+                  GPIO21 ───┤ ●           ● ├─── GPIO0 ◄──── POT 1
+                            └───────────────┘
+```
+
+**I2C busz** (mind a 4 modul ugyanarra a 4 vezetékre megy)
+
+```
+                SDA   SCL   3.3V  GND
+                 │     │     │     │
+   ESP GPIO5 ────┤     │     │     │
+   ESP GPIO6 ──────────┤     │     │
+   3.3V sín  ────────────────┤     │
+   GND sín   ──────────────────────┤
+                 │     │     │     │
+                 ├─────┼─────┼─────┼──►  PCF8574T  0x20  (gombok)   A0, A1, A2 = GND
+                 ├─────┼─────┼─────┼──►  PCF8574T  0x21  (ledek)    A0 = 3.3V, A1, A2 = GND
+                 ├─────┼─────┼─────┼──►  SSD1306 OLED  0x3C
+                 └─────┴─────┴─────┴──►  BMI160 gyro   0x69
+```
+
+**Gombok és ledek**
+
+```
+   PCF8574T 0x20 (gombok)              PCF8574T 0x21 (ledek)
+
+   P0 ──[ gomb 1 ]── GND               3.3V ──[ 330Ω ]──(+ led 1 -)── P0
+   P1 ──[ gomb 2 ]── GND               3.3V ──[ 330Ω ]──(+ led 2 -)── P1
+   P2 ──[ gomb 3 ]── GND               3.3V ──[ 330Ω ]──(+ led 3 -)── P2
+   P3 ──[ gomb 4 ]── GND               3.3V ──[ 330Ω ]──(+ led 4 -)── P3
+   P4 ──[ gomb 5 ]── GND               3.3V ──[ 330Ω ]──(+ led 5 -)── P4
+   P5 ──[ gomb 6 ]── GND               3.3V ──[ 330Ω ]──(+ led 6 -)── P5
+   P6 ──[ gomb 7 ]── GND               3.3V ──[ 330Ω ]──(+ led 7 -)── P6
+   P7 ──[ gomb 8 ]── GND               3.3V ──[ 330Ω ]──(+ led 8 -)── P7
+```
+
+**Potméterek** (mind a 4 ugyanígy)
+
+```
+   3.3V ─────┐
+             █
+             █◄──── középső láb ────► GPIO0 / GPIO1 / GPIO3 / GPIO4
+             █
+   GND  ─────┘
+```
+
 ## Feltöltés
 
 1. Arduino IDE, alaplap: **ESP32C3 Dev Module** (esp32 by Espressif, 3.x).
