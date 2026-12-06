@@ -20,6 +20,9 @@ Minden .ino fájl így nézzen ki. A minta: `~/Desktop/arduino-programs/helo/hel
 - Komment: `//komment` szóköz nélkül, vagy a sor végén.
 - Üres sorok szabadon, a `setup()` / `loop()` elején is lehet.
 - Kikommentelt debug sorok (`//Serial.println(...)`) maradhatnak.
+- Rövid `if` mehet egy sorba: `if (pot < pot_kuszob){ pot_ertek[i] = 0; }`.
+- A nagy programrészek fölé látványos fejléc: `//==================== GOMBOK, LEDEK, MIDI (20ms) ====================`.
+- Kommentből annyi, hogy látszódjon mi mit csinál és miért, nem kell túlmagyarázni.
 
 ## Amit NEM használunk (csak alap dolgok!)
 - Nincs `class`, `struct`, `enum`, `typedef`, `namespace`.
@@ -27,11 +30,11 @@ Minden .ino fájl így nézzen ki. A minta: `~/Desktop/arduino-programs/helo/hel
 - Nincs bitmaszk varázslás (`~`, `^`, `&=`, `<<`) – helyette `bitRead()` / `bitWrite()` vagy sima `if`.
 - Nincs ternáris operátor (`a ? b : c`) – helyette `if / else`.
 - Nincs `uint8_t`, `unsigned long` csak a `millis()` időkhöz – egyébként `int`.
-- Nincs saját függvény ha nem muszáj, minden mehet a `loop()`-ba.
 - Nincs `printf`, csak `Serial.print()` / `Serial.println()`.
 - **Nincs `delay()`!** (a tanár szerint tilos) – helyette `millis()`.
 
 ## Amit lehet
+- Saját függvény (funkció), ha valami többször ismétlődik (pl. `i2c_ir()`, `cc_kuld()`, `pacman()`). Csak sima `int` / `void`, `int` paraméterekkel, a `setup()` elé egy `FUNKCIOK` fejléc alá.
 - `int` tömbök (`int led_state[8]`), `for` ciklus, `if / else if` láncok.
 - Állapotgép sima `int state` változóval (mint a `helo.ino`-ban).
 - Időzítés csak `millis()`-szel (`ido - eido >= ...` mint a `helo.ino`-ban).

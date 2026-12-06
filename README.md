@@ -106,6 +106,28 @@ Egy ESP32-C3 Super Mini alapú MIDI kontroller VCV Rack-hez. 4 potméter, 8 gomb
 4. Port: `/dev/ttyACM0` (Linuxon a `/dev/ttyUSB*` általában valami más, pl. a laptop LTE modemje).
 5. Upload.
 
+## Indítás gépbekapcsolás után
+
+1. **Dugd be az ESP-t** USB-C-vel. A kijelzőn megjelennek a körök, a program magától indul.
+2. **Indítsd el a hidat** (ha be van állítva az automatikus indítás, ezt hagyd ki, magától fut):
+   ```
+   cd ~/Arduino/esp32_midikontroller
+   python3 pc/serial_midi_bridge.py
+   ```
+   A terminált hagyd nyitva. Ha azt írja, `Csatlakozva: /dev/ttyACM0`, akkor jó.
+3. **Csak utána indítsd a VCV Rack-et**:
+   ```
+   ~/Desktop/VCV/Rack2Free/Rack
+   ```
+4. **Nyisd meg a mentett patch-et.** A MIDI-Map-ben az eszköz legyen **ESP32 Kontroller**; ha üres, válaszd ki újra (driver: ALSA).
+5. **Próba:** tekerd meg egy potmétert, a VCV-ben mozdulnia kell a hozzá rendelt gombnak.
+
+Ha nem megy:
+- A kijelző sötét → húzd ki és dugd vissza az ESP-t. Ha így sem, nézd meg, hogy a GPIO9-re nincs-e kötve semmi.
+- A híd azt írja, `Varok az ESP-re` → az ESP nincs bedugva, vagy nem a `/dev/ttyACM0`-n van (`ls /dev/ttyACM*`).
+- A VCV-ben nincs ESP32 Kontroller → a híd nem fut, vagy a VCV előbb indult: zárd be a VCV-t, indítsd a hidat, aztán a VCV-t.
+- Feltöltés előtt a hidat állítsd le (Ctrl+C, vagy `systemctl --user stop esp32-midi-bridge`).
+
 ## VCV Rack (Linux)
 
 Az ESP32-C3 nem tud igazi USB MIDI eszköz lenni, ezért a MIDI byte-okat a serial porton küldi. A `pc/serial_midi_bridge.py` ebből csinál egy MIDI portot a gépen.
