@@ -1,0 +1,66 @@
+# ESP32 MIDI kontroller (v1.0)
+
+Egy ESP32-C3 Super Mini alapú MIDI kontroller VCV Rack-hez. 4 potméter, 8 gomb 8 leddel, egy dőlésérzékelő (gyro) és egy OLED kijelző. A MIDI az USB-C kábelen megy a gépre.
+
+## Mit tud
+
+- **4 potméter** → MIDI CC 1-4
+- **Dőlés** (előre, hátra, jobbra, balra) → MIDI CC 5-8
+- **8 gomb**, mindegyik kapcsoló: egyszer megnyomod és ég a ledje, még egyszer és kialszik → MIDI CC 20-27 (0 = ki, 127 = be)
+- **OLED kijelző**, 8 kör két sorban:
+  - felső sor: a 4 potméter, pacman stílusban (lentről indul és az óra járásával töltődik)
+  - alsó sor: dőlés előre / hátra / jobbra / balra, a kör közepéről töltődik
+- Minden a MIDI 1-es csatornán megy, és csak akkor küld, ha változott valami.
+
+## Alkatrészek
+
+| Alkatrész | Cím / láb |
+|---|---|
+| ESP32-C3 Super Mini | - |
+| PCF8574T (gombok) | I2C 0x20 |
+| PCF8574T (ledek) | I2C 0x21 |
+| SSD1306 OLED 128x64 | I2C 0x3C |
+| BMI160 gyro | I2C 0x69 |
+| 4 db potméter | GPIO 0, 1, 3, 4 |
+
+## Bekötés
+
+| Mit | ESP32-C3 láb |
+|---|---|
+| I2C SDA (mind a 4 modul) | GPIO5 |
+| I2C SCL (mind a 4 modul) | GPIO6 |
+| Modulok VCC + breadboard 3.3V | 3V3 |
+| GND | GND |
+| Potméterek középső lába | GPIO 0, 1, 3, 4 (a két szélső láb 3V3 és GND) |
+
+- **Gombok:** a PCF lába és a GND közé, megnyomva 0-t olvas.
+- **Ledek:** a led + lába 330 ohmon keresztül a 3.3V-ra, a - lába a PCF-re (a PCF 0-ra húzza → ég).
+- **Táp:** csak az USB-C kábelről, a breadboard 3.3V sínjét az ESP 3V3 lába táplálja.
+- A GPIO8-ra (beépített led) és GPIO9-re (BOOT gomb) ne köss semmit, különben nem megy a feltöltés.
+
+## Feltöltés
+
+1. Arduino IDE, alaplap: **ESP32C3 Dev Module** (esp32 by Espressif, 3.x).
+2. Tools → **USB CDC On Boot: Enabled**.
+3. Library Manager-ből: **Adafruit SSD1306** (az Adafruit GFX-et és BusIO-t is felrakja).
+4. Port: `/dev/ttyACM0` (Linuxon a `/dev/ttyUSB*` általában valami más, pl. a laptop LTE modemje).
+5. Upload.
+
+## VCV Rack (Linux)
+
+Az ESP32-C3 nem tud igazi USB MIDI eszköz lenni, ezért a MIDI byte-okat a serial porton küldi. A `serial_midi_bridge.py` ebből csinál egy MIDI portot a gépen.
+
+```
+python3 serial_midi_bridge.py
+```
+
+- Csak Python 3 kell hozzá meg az ALSA (`libasound`), semmi mást nem kell telepíteni.
+- Ha nem a `/dev/ttyACM0`-n van az ESP: `python3 serial_midi_bridge.py /dev/ttyACM1`
+- A **Serial Monitor legyen bezárva**, egyszerre csak egy program használhatja a portot.
+- VCV Rack-ben: **MIDI-Map** modul → driver: **ALSA**, eszköz: **Virtual RawMIDI**. Kattints egy üres sorra, aztán egy gombra a patch-ben, és tekerd meg a potmétert.
+
+## Fájlok
+
+- `esp32_midikontroller.ino` - a program
+- `serial_midi_bridge.py` - serial → MIDI híd a géphez
+- `STYLE.md` - kód stílus szabályok (magyar kommentek, csak alap dolgok, nincs `delay()`)
